@@ -1,0 +1,16 @@
+[package]
+name = "realm-ecs"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+description = "A lightweight sparse-set entity component system for Rust games"
+license = "MIT"
+repository = "https://github.com/mpge/realm-ecs"
+homepage = "https://realm.mpge.dev"
+
+[dev-dependencies]
+criterion = { version = "0.8", default-features = false }
+
+[[bench]]
+name = "iterate"
+harness = false

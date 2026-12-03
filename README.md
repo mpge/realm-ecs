@@ -1,0 +1,1 @@
+Realm ECS is a standalone Rust entity component system for games. It stores components in sparse sets and supports typed queries, change detection, shared world resources, double-buffered events, and deferred commands.
