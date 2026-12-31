@@ -24,6 +24,12 @@ impl Commands {
         Self::default()
     }
 
+    /// Moves another system's queued changes to the end of this buffer.
+    /// Both the buffers' internal order and the caller's merge order are kept.
+    pub fn append(&mut self, other: &mut Self) {
+        self.queue.append(&mut other.queue);
+    }
+
     /// Queues a new entity. The closure receives its builder during application.
     pub fn spawn(&mut self, build: impl FnOnce(EntityBuilder<'_>) + 'static) {
         self.queue.push(Box::new(move |world| build(world.spawn())));

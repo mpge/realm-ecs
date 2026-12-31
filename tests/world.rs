@@ -462,3 +462,19 @@ fn additions_differ_from_replacements_and_follow_reinsertions() {
         4
     );
 }
+
+#[test]
+fn merging_command_buffers_preserves_order_and_empties_the_source() {
+    let mut world = World::new();
+    let entity = world.spawn().id();
+    let mut first = Commands::new();
+    let mut second = Commands::new();
+    first.insert(entity, Position(1));
+    second.insert(entity, Position(2));
+    second.insert(entity, Position(3));
+    first.append(&mut second);
+    world.apply(second);
+    assert_eq!(world.get::<Position>(entity), None);
+    world.apply(first);
+    assert_eq!(world.get::<Position>(entity), Some(&Position(3)));
+}
