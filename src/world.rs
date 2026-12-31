@@ -119,6 +119,11 @@ impl World {
         self.resources.remove()
     }
 
+    /// Initializes a singleton once, without replacing another system’s value.
+    pub fn resource_or_insert_with<T: 'static>(&mut self, init: impl FnOnce() -> T) -> &mut T {
+        self.resources.get_or_insert_with(init)
+    }
+
     /// Borrows the resource of this type if present.
     pub fn resource<T: 'static>(&self) -> Option<&T> {
         self.resources.get()

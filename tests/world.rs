@@ -382,3 +382,13 @@ fn scene_teardown_returns_the_resource_without_disturbing_other_types() {
     assert_eq!(world.resource::<u32>(), Some(&7));
     assert_eq!(world.insert_resource(String::from("match")), None);
 }
+
+#[test]
+fn systems_can_share_an_event_queue_without_resetting_it() {
+    let mut world = World::new();
+    world.resource_or_insert_with(Events::new).send(41_u32);
+    let events = world.resource_or_insert_with::<Events<u32>>(|| panic!("already initialized"));
+    events.send(42);
+    events.update();
+    assert_eq!(events.read(), &[41, 42]);
+}

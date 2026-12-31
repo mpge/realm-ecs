@@ -24,6 +24,15 @@ impl Resources {
         })
     }
 
+    /// Lazily creates a shared resource on its first use.
+    pub fn get_or_insert_with<T: 'static>(&mut self, init: impl FnOnce() -> T) -> &mut T {
+        self.values
+            .entry(TypeId::of::<T>())
+            .or_insert_with(|| Box::new(init()))
+            .downcast_mut()
+            .expect("resource type matches its key")
+    }
+
     /// Borrows the resource of this type if present.
     pub fn get<T: 'static>(&self) -> Option<&T> {
         self.values.get(&TypeId::of::<T>())?.downcast_ref()
