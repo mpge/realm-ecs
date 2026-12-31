@@ -405,3 +405,25 @@ fn draining_moves_published_payloads_and_keeps_the_next_batch() {
     queue.update();
     assert_eq!(queue.drain().collect::<Vec<_>>(), ["next"]);
 }
+
+#[test]
+fn disjunction_updates_both_groups_without_yielding_overlaps_twice() {
+    use realm_ecs::Or;
+    let mut world = World::new();
+    let a = world.spawn().with(Active).with(Position(0)).id();
+    let b = world.spawn().with(Paused).with(Position(0)).id();
+    let both = world
+        .spawn()
+        .with(Active)
+        .with(Paused)
+        .with(Position(0))
+        .id();
+    let neither = world.spawn().with(Position(0)).id();
+    for (_, position) in world.query_filtered::<&mut Position, Or<With<Active>, With<Paused>>>() {
+        position.0 += 1;
+    }
+    for entity in [a, b, both] {
+        assert_eq!(world.get::<Position>(entity), Some(&Position(1)));
+    }
+    assert_eq!(world.get::<Position>(neither), Some(&Position(0)));
+}

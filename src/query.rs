@@ -12,6 +12,10 @@ pub struct Without<T>(PhantomData<fn() -> T>);
 /// current world change tick. Each mutable query item is marked when yielded.
 pub struct Changed<T>(PhantomData<fn() -> T>);
 
+/// Matches either predicate. For example, `Or<With<Player>, With<Enemy>>`
+/// selects both factions in a single pass, yielding a shared entity only once.
+pub struct Or<A, B>(PhantomData<fn() -> (A, B)>);
+
 /// A built-in query predicate. Tuples of predicates match when every member matches.
 pub trait QueryFilter: filters::Filter {}
 impl<F: filters::Filter> QueryFilter for F {}
@@ -102,6 +106,14 @@ mod filters {
     impl Filter for () {
         fn prepare(_: &World) -> impl Fn(Entity) -> bool {
             |_| true
+        }
+    }
+
+    impl<A: Filter, B: Filter> Filter for Or<A, B> {
+        fn prepare(world: &World) -> impl Fn(Entity) -> bool {
+            let left = A::prepare(world);
+            let right = B::prepare(world);
+            move |entity| left(entity) || right(entity)
         }
     }
 

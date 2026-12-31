@@ -32,6 +32,6 @@ mod world;
 pub use commands::Commands;
 pub use entity::Entity;
 pub use events::Events;
-pub use query::{Changed, QueryData, QueryFilter, With, Without};
+pub use query::{Changed, Or, QueryData, QueryFilter, With, Without};
 pub use resources::Resources;
 pub use world::{EntityBuilder, World};
