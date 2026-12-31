@@ -114,6 +114,11 @@ impl World {
         self.resources.insert(value)
     }
 
+    /// Takes a singleton out of the world, for example during scene teardown.
+    pub fn remove_resource<T: 'static>(&mut self) -> Option<T> {
+        self.resources.remove()
+    }
+
     /// Borrows the resource of this type if present.
     pub fn resource<T: 'static>(&self) -> Option<&T> {
         self.resources.get()

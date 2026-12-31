@@ -15,6 +15,15 @@ impl Resources {
             .map(|old| *old.downcast::<T>().expect("resource type matches its key"))
     }
 
+    /// Takes ownership of a resource, leaving its type vacant.
+    pub fn remove<T: 'static>(&mut self) -> Option<T> {
+        self.values.remove(&TypeId::of::<T>()).map(|value| {
+            *value
+                .downcast::<T>()
+                .expect("resource type matches its key")
+        })
+    }
+
     /// Borrows the resource of this type if present.
     pub fn get<T: 'static>(&self) -> Option<&T> {
         self.values.get(&TypeId::of::<T>())?.downcast_ref()

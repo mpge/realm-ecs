@@ -371,3 +371,14 @@ fn deferred_removal_respects_command_order_and_entity_generations() {
     assert_eq!(world.get::<Position>(live), Some(&Position(8)));
     assert!(world.get::<Active>(live).is_none());
 }
+
+#[test]
+fn scene_teardown_returns_the_resource_without_disturbing_other_types() {
+    let mut world = World::new();
+    world.insert_resource(String::from("lobby"));
+    world.insert_resource(7_u32);
+    assert_eq!(world.remove_resource::<String>().as_deref(), Some("lobby"));
+    assert_eq!(world.remove_resource::<String>(), None);
+    assert_eq!(world.resource::<u32>(), Some(&7));
+    assert_eq!(world.insert_resource(String::from("match")), None);
+}
