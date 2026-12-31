@@ -31,6 +31,12 @@ impl<T> Events<T> {
         &self.published
     }
 
+    /// Takes the published events in order for a single consumer. Dropping
+    /// the iterator discards any unread events, leaving pending sends untouched.
+    pub fn drain(&mut self) -> std::vec::Drain<'_, T> {
+        self.published.drain(..)
+    }
+
     /// Publishes all pending events and discards the previous published batch.
     pub fn update(&mut self) {
         self.published.clear();

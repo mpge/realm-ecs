@@ -392,3 +392,16 @@ fn systems_can_share_an_event_queue_without_resetting_it() {
     events.update();
     assert_eq!(events.read(), &[41, 42]);
 }
+
+#[test]
+fn draining_moves_published_payloads_and_keeps_the_next_batch() {
+    let mut queue = Events::new();
+    queue.send(String::from("first"));
+    queue.send(String::from("second"));
+    queue.update();
+    queue.send(String::from("next"));
+    assert_eq!(queue.drain().next().as_deref(), Some("first"));
+    assert!(queue.read().is_empty());
+    queue.update();
+    assert_eq!(queue.drain().collect::<Vec<_>>(), ["next"]);
+}
