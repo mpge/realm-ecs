@@ -16,6 +16,10 @@ pub struct Changed<T>(PhantomData<fn() -> T>);
 /// selects both factions in a single pass, yielding a shared entity only once.
 pub struct Or<A, B>(PhantomData<fn() -> (A, B)>);
 
+/// Matches components newly attached in this change tick. Replacing an
+/// existing component counts as a change but preserves its original insertion.
+pub struct Added<T>(PhantomData<fn() -> T>);
+
 /// A built-in query predicate. Tuples of predicates match when every member matches.
 pub trait QueryFilter: filters::Filter {}
 impl<F: filters::Filter> QueryFilter for F {}
@@ -114,6 +118,18 @@ mod filters {
             let left = A::prepare(world);
             let right = B::prepare(world);
             move |entity| left(entity) || right(entity)
+        }
+    }
+
+    impl<T: 'static> Filter for Added<T> {
+        fn prepare(world: &World) -> impl Fn(Entity) -> bool {
+            let store = world.store::<T>();
+            let tick = world.change_tick();
+            move |entity| {
+                store
+                    .and_then(|store| store.entry(entity))
+                    .is_some_and(|entry| entry.added == tick)
+            }
         }
     }
 

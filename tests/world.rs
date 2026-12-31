@@ -427,3 +427,38 @@ fn disjunction_updates_both_groups_without_yielding_overlaps_twice() {
     }
     assert_eq!(world.get::<Position>(neither), Some(&Position(0)));
 }
+
+#[test]
+fn additions_differ_from_replacements_and_follow_reinsertions() {
+    use realm_ecs::Added;
+    let mut world = World::new();
+    let id = world.spawn().with(Position(1)).id();
+    assert_eq!(
+        world.query_filtered::<&Position, Added<Position>>().count(),
+        1
+    );
+    world.increment_change_tick();
+    world.insert(id, Position(2));
+    assert_eq!(
+        world.query_filtered::<&Position, Added<Position>>().count(),
+        0
+    );
+    assert_eq!(
+        world
+            .query_filtered::<&Position, Changed<Position>>()
+            .count(),
+        1
+    );
+    world.remove::<Position>(id);
+    world.insert(id, Position(3));
+    world.insert(id, Position(4));
+    assert_eq!(
+        world
+            .query_filtered::<&Position, Added<Position>>()
+            .next()
+            .unwrap()
+            .1
+            .0,
+        4
+    );
+}

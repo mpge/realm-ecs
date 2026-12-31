@@ -17,6 +17,7 @@ pub(crate) struct SparseSet<T> {
 // code borrows the index and change metadata independently of each value.
 pub struct Entry<T> {
     pub(crate) value: UnsafeCell<T>,
+    pub(crate) added: u64,
     pub(crate) changed: Cell<u64>,
 }
 
@@ -45,14 +46,16 @@ impl<T> SparseSet<T> {
     }
 
     pub fn insert(&mut self, entity: Entity, value: T, tick: u64) {
-        let entry = Entry {
-            value: UnsafeCell::new(value),
-            changed: Cell::new(tick),
-        };
         if let Some(existing) = self.entry_mut(entity) {
-            *existing = entry;
+            *existing.value.get_mut() = value;
+            existing.changed.set(tick);
             return;
         }
+        let entry = Entry {
+            value: UnsafeCell::new(value),
+            added: tick,
+            changed: Cell::new(tick),
+        };
         let slot = entity.index() as usize;
         if slot >= self.sparse.len() {
             self.sparse.resize(slot + 1, usize::MAX);
