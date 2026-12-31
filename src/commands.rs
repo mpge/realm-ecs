@@ -36,6 +36,14 @@ impl Commands {
         }));
     }
 
+    /// Removes a component when the buffer is applied. Missing components and
+    /// despawned entities are ignored, even if the entity index has been reused.
+    pub fn remove<T: 'static>(&mut self, entity: Entity) {
+        self.queue.push(Box::new(move |world| {
+            world.remove::<T>(entity);
+        }));
+    }
+
     /// Queues an insertion or replacement for an entity still alive at application time.
     pub fn insert<T: 'static>(&mut self, entity: Entity, value: T) {
         self.queue.push(Box::new(move |world| {

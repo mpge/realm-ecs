@@ -351,3 +351,23 @@ fn commands_are_deferred_and_applied_in_order_against_live_generations() {
     assert_eq!(new.index(), old.index());
     assert!(world.get::<Velocity>(new).is_none());
 }
+
+#[test]
+fn deferred_removal_respects_command_order_and_entity_generations() {
+    let mut world = World::new();
+    let live = world.spawn().with(Position(3)).with(Active).id();
+    let stale = world.spawn().with(Position(4)).id();
+    let mut queue = Commands::new();
+    for (entity, _) in world.query::<&Position>() {
+        queue.remove::<Position>(entity);
+    }
+    queue.remove::<Active>(live);
+    queue.insert(live, Position(8));
+    assert_eq!(world.get::<Position>(live), Some(&Position(3)));
+    world.despawn(stale);
+    let new = world.spawn().with(Position(9)).id();
+    world.apply(queue);
+    assert_eq!(world.get::<Position>(new), Some(&Position(9)));
+    assert_eq!(world.get::<Position>(live), Some(&Position(8)));
+    assert!(world.get::<Active>(live).is_none());
+}
